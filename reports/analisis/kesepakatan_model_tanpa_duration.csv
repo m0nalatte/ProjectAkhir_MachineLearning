@@ -1,0 +1,5 @@
+LogisticRegression,FN (Terlewat),FP (False Alarm),TN (Benar No),TP (Benar Yes)
+FN (Terlewat),492,0,0,77
+FP (False Alarm),0,485,160,0
+TN (Benar No),0,349,6991,0
+TP (Benar Yes),87,0,0,402

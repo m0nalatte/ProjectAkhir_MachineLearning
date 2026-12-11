@@ -1,0 +1,8 @@
+variabel,batas_bawah,batas_atas,jumlah_outlier,persen
+age,10.5,70.5,487,1.08
+balance,-1962.0,3462.0,4729,10.46
+day,-11.5,40.5,0,0.0
+duration,-221.0,643.0,3235,7.16
+campaign,-2.0,6.0,3064,6.78
+pdays,-1.0,-1.0,8257,18.26
+previous,0.0,0.0,8257,18.26

@@ -1,0 +1,7 @@
+,age,age,age,balance,balance,balance,day,day,day,duration,duration,duration,campaign,campaign,campaign,previous,previous,previous
+,count,mean,median,count,mean,median,count,mean,median,count,mean,median,count,mean,median,count,mean,median
+segmen,,,,,,,,,,,,,,,,,,
+FN (Terlewat),342,41.96,40.5,342,1599.85,525.5,342,15.31,15.0,342,318.18,231.5,342,2.1,2.0,342,0.57,0.0
+FP (False Alarm),832,41.12,37.0,832,2199.65,860.5,832,15.17,16.0,832,563.81,486.5,832,2.12,2.0,832,1.23,0.0
+TN (Benar No),7153,40.99,39.0,7153,1198.06,368.0,7153,15.95,16.0,7153,181.76,149.0,7153,2.94,2.0,7153,0.41,0.0
+TP (Benar Yes),716,41.86,37.0,716,1753.52,830.5,716,14.79,14.0,716,620.22,519.0,716,2.11,2.0,716,1.46,0.0

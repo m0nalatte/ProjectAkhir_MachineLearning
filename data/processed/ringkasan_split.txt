@@ -1,0 +1,3 @@
+random_state=42, test_size=0.2, drop_default=True
+train=36168 (yes 11.70%), test=9043 (yes 11.70%)
+kolom akhir: tanpa_duration=49, dengan_duration=50

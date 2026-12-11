@@ -1,0 +1,11 @@
+Nama dataset : Bank Marketing
+Sumber       : UCI Machine Learning Repository
+Halaman      : https://archive.ics.uci.edu/dataset/222/bank+marketing
+URL unduhan  : https://archive.ics.uci.edu/static/public/222/bank+marketing.zip
+Berkas dipakai: bank-full.csv
+Tanggal akses: 2026-12-11 16:07
+Jumlah baris : 45211
+Jumlah fitur : 16
+Target       : y (yes/no)
+Lisensi      : ISI SETELAH MELIHAT HALAMAN UCI (kemungkinan CC BY 4.0)
+Rujukan      : Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing. UCI ML Repository.
