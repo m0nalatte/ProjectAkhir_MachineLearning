@@ -62,11 +62,12 @@ N_ITER = 20                                      # jumlah kombinasi bila SEARCH=
 N_JOBS = -1
 
 RUANG_LR = {"C": [0.01, 0.1, 1, 10, 100]}
-# Putaran 2: ruang pencarian dipersempit ke area terbaik putaran 1 (C=10 ada di tepi atas)
+# Putaran 3 (final): putaran 2 memilih n_centers=200, gamma=0.05, C=100, ketiganya di tepi atas grid.
+# Ruang digeser ke atas dan titik terbaik putaran 2 tetap disertakan sebagai jangkar.
 RUANG_RBF = {
-    "n_centers": [100, 200],
-    "gamma": [0.01, 0.02, 0.05],
-    "C": [10, 100],
+    "n_centers": [200, 400],
+    "gamma": [0.05, 0.1],
+    "C": [100, 1000],
 }
 
 
