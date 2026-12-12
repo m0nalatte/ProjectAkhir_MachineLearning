@@ -20,7 +20,7 @@ Prinsip:
   * Data uji dipakai SATU KALI untuk evaluasi akhir.
 
 RBF Network yang dibuat di sini (ditulis sendiri, bukan dari pustaka siap pakai):
-  Lapisan 1 (pusat)   : K-Means -> pusat RBF
+  Lapisan 1 (pusat)   : MiniBatch K-Means -> pusat RBF (lebih cepat dari K-Means penuh)
   Lapisan 2 (hidden)  : phi_j(x) = exp(-gamma * ||x - c_j||^2)
   Lapisan 3 (keluaran): Logistic Regression di atas fitur phi(x)
 """
@@ -36,7 +36,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.cluster import KMeans
+from sklearn.cluster import MiniBatchKMeans
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (accuracy_score, average_precision_score,
                              confusion_matrix, f1_score, precision_recall_curve,
@@ -57,15 +57,16 @@ OUT_DIR = Path("reports/model")
 VARIAN = ["tanpa_duration", "dengan_duration"]   # model utama = tanpa_duration
 CV_FOLDS = 5
 SCORING = "average_precision"                    # PR-AUC, cocok untuk data tidak seimbang
-SEARCH = "random"                                # "random" (cepat) atau "grid" (lengkap, lama)
+SEARCH = "grid"                                  # "grid" = semua kombinasi diuji (putaran 2)
 N_ITER = 20                                      # jumlah kombinasi bila SEARCH="random"
 N_JOBS = -1
 
 RUANG_LR = {"C": [0.01, 0.1, 1, 10, 100]}
+# Putaran 2: ruang pencarian dipersempit ke area terbaik putaran 1 (C=10 ada di tepi atas)
 RUANG_RBF = {
-    "n_centers": [25, 50, 100, 200],
-    "gamma": [0.002, 0.005, 0.01, 0.02, 0.05],
-    "C": [0.1, 1, 10],
+    "n_centers": [100, 200],
+    "gamma": [0.01, 0.02, 0.05],
+    "C": [10, 100],
 }
 
 
@@ -90,8 +91,8 @@ class RBFNetwork(ClassifierMixin, BaseEstimator):
     def fit(self, X, y):
         X, y = check_X_y(X, y)
         self.classes_ = np.unique(y)
-        km = KMeans(n_clusters=self.n_centers, n_init=3,
-                    random_state=self.random_state).fit(X)
+        km = MiniBatchKMeans(n_clusters=self.n_centers, batch_size=2048, n_init=1,
+                             random_state=self.random_state).fit(X)
         self.centers_ = km.cluster_centers_
         self.out_ = LogisticRegression(C=self.C, class_weight=self.class_weight,
                                        max_iter=self.max_iter).fit(self._phi(X), y)
