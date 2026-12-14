@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Prediksi Deposito Berjangka · RBFNN</title>
+<meta name="claude:search" content="Aplikasi web prediksi apakah nasabah bank bersedia berlangganan deposito berjangka. Pengguna mengisi profil nasabah dan riwayat kampanye, lalu model Radial Basis Function Network berjalan di browser dan menampilkan probabilitas dibanding Logistic Regression. Tersedia tab metrik evaluasi pada dataset Bank Marketing UCI.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#0f1f33;--mute:#5b6b80;--line:#dbe3ee;--acc:#0b6bcb;--acc2:#e6f0fb;--ok:#14866d;--no:#c2410c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1522;--card:#142235;--ink:#e8eef6;--mute:#9db0c6;--line:#243a55;--acc:#5aa9ff;--acc2:#16314f;--ok:#3ecfae;--no:#ff9b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1522;--card:#142235;--ink:#e8eef6;--mute:#9db0c6;--line:#243a55;--acc:#5aa9ff;--acc2:#16314f;--ok:#3ecfae;--no:#ff9b6b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab,.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+.tab.on,.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:15px;margin:0 0 10px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.f{grid-template-columns:1fr}}
+label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.full{grid-column:1/-1}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.big{font-size:44px;font-weight:700;line-height:1.1}.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600;font-size:13px}
+.yes{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.no{background:color-mix(in srgb,var(--no) 18%,transparent);color:var(--no)}
+.bar{position:relative;height:12px;background:var(--acc2);border-radius:99px;margin:6px 0 14px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:99px}.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.small{font-size:12.5px;color:var(--mute)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}.hide{display:none}
+ol{padding-left:18px;margin:6px 0}li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Prediksi Deposito Berjangka</h1>
+<p class="sub">Klasifikasi kesediaan nasabah memakai Radial Basis Function Network (RBFNN) · Dataset Bank Marketing (UCI)</p>
+<div class="tabs"><button class="tab on" data-t="p">Prediksi</button><button class="tab" data-t="m">Metrik &amp; Model</button></div>
+
+<section id="p" class="grid">
+<div class="card"><h2>Profil nasabah &amp; riwayat kampanye</h2>
+<div class="row" id="ex"></div>
+<div class="f" id="form"></div></div>
+<div>
+<div class="card"><h2>Hasil prediksi</h2>
+<div class="row"><button class="chip on" data-v="tanpa_duration">Tanpa duration (realistis)</button><button class="chip" data-v="dengan_duration">Dengan duration</button></div>
+<div class="small" id="vnote"></div>
+<div style="margin:12px 0 4px">Probabilitas berlangganan (RBFNN)</div>
+<div class="big" id="pr">–</div>
+<div class="bar"><i id="pb"></i><b id="pt"></b></div>
+<span class="pill" id="dec"></span>
+<div style="margin:16px 0 4px">Pembanding: Logistic Regression</div>
+<div class="bar"><i id="lb"></i><b id="lt"></b></div>
+<div class="small" id="lr"></div>
+<p class="small">Garis hitam = threshold keputusan hasil tuning. Model bersifat edukatif (data kampanye bank Portugal), bukan keputusan finansial.</p>
+</div></div>
+</section>
+
+<section id="m" class="hide">
+<div class="card" style="margin-bottom:16px"><h2>Metrik pada data uji (threshold hasil tuning)</h2>
+<div class="small" id="mn"></div><div class="scroll"><table id="mt"></table></div></div>
+<div class="card"><h2>Cara kerja RBFNN di proyek ini</h2>
+<ol>
+<li><b>Lapisan pusat:</b> K-Means (100 pusat) pada fitur yang sudah di-scaling dan di-encode (49 fitur, 50 jika duration dipakai).</li>
+<li><b>Lapisan tersembunyi:</b> aktivasi Gaussian φ<sub>j</sub>(x) = exp(−γ·‖x − c<sub>j</sub>‖²), dengan γ = <span id="gm"></span>.</li>
+<li><b>Lapisan keluaran:</b> Logistic Regression berbobot kelas seimbang di atas φ(x), lalu threshold hasil tuning.</li>
+</ol>
+<p class="small">Semua perhitungan berjalan langsung di browser memakai bobot yang diekspor dari model scikit-learn, jadi tidak perlu server.</p></div>
+</section>
+</div>
+<script type="application/json" id="data">__MODEL__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s);let V='tanpa_duration';
+const L={job:'Pekerjaan',marital:'Status pernikahan',education:'Pendidikan',housing:'KPR (housing)',loan:'Pinjaman pribadi',contact:'Jenis kontak',month:'Bulan kontak terakhir',poutcome:'Hasil kampanye sebelumnya'};
+const TR={yes:'Ya',no:'Tidak',unknown:'Tidak diketahui',married:'Menikah',single:'Lajang',divorced:'Cerai',primary:'SD/SMP',secondary:'SMA',tertiary:'Perguruan tinggi',cellular:'Seluler',telephone:'Telepon',success:'Berhasil',failure:'Gagal',other:'Lainnya'};
+const cats=D.tanpa_duration.cats;
+const num=(id,lab,v,min,max,cls='')=>`<div class="${cls}"><label for="${id}">${lab}</label><input id="${id}" type="number" value="${v}" min="${min}" max="${max}"></div>`;
+const sel=(c,v)=>`<div><label for="${c}">${L[c]}</label><select id="${c}">${cats[c].map(o=>`<option value="${o}"${o==v?' selected':''}>${TR[o]||o}</option>`).join('')}</select></div>`;
+const EX={'Profil rata-rata':{age:41,job:'management',marital:'married',education:'secondary',housing:'yes',loan:'no',contact:'cellular',month:'may',day:15,balance:1360,campaign:2,prev:0,pdays:0,poutcome:'unknown',duration:258},
+'Mahasiswa, kontak ulang':{age:24,job:'student',marital:'single',education:'tertiary',housing:'no',loan:'no',contact:'cellular',month:'mar',day:10,balance:2500,campaign:1,prev:2,pdays:90,poutcome:'success',duration:420},
+'Buruh, banyak kontak':{age:38,job:'blue-collar',marital:'married',education:'primary',housing:'yes',loan:'yes',contact:'unknown',month:'may',day:20,balance:150,campaign:8,prev:0,pdays:0,poutcome:'unknown',duration:90}};
+function build(){
+ $('#form').innerHTML=num('age','Usia',41,17,100)+sel('job','management')+sel('marital','married')+sel('education','secondary')+sel('housing','yes')+sel('loan','no')+sel('contact','cellular')+sel('month','may')+
+ num('day','Tanggal kontak terakhir (1–31)',15,1,31)+num('balance','Saldo rata-rata tahunan (euro)',1360,-8019,102127)+num('campaign','Jumlah kontak kampanye ini',2,1,63)+
+ `<div class="full"><label><input type="checkbox" id="pernah" style="width:auto"> Pernah dihubungi di kampanye sebelumnya</label></div>`+
+ `<div id="prevbox" class="full f hide">${num('prev','Jumlah kontak sebelumnya',1,1,60)}${num('pdays','Hari sejak kontak terakhir',90,1,900)}${sel('poutcome','unknown')}</div>`+
+ num('duration','Durasi telepon (detik)',258,0,5000,'full dur hide');
+ $('#ex').innerHTML=Object.keys(EX).map(k=>`<button class="chip" data-e="${k}">${k}</button>`).join('');
+ document.querySelectorAll('#form input,#form select').forEach(e=>e.addEventListener('input',run));
+ $('#pernah').addEventListener('change',()=>{$('#prevbox').classList.toggle('hide',!$('#pernah').checked);run()});
+}
+function read(){const g=i=>$('#'+i).value,n=i=>+g(i),p=$('#pernah').checked;
+ const r={age:n('age'),day:n('day'),balance:n('balance'),campaign:n('campaign'),pernah_dihubungi:+p,previous:p?n('prev'):0,pdays_clean:p?n('pdays'):0,duration:n('duration')};
+ for(const c in L)r[c]=(c=='poutcome'&&!p)?'unknown':g(c);return r}
+const sig=z=>1/(1+Math.exp(-z));
+function vec(S,r){const x=[];
+ S.log_cols.forEach((c,i)=>{const v=r[c];x.push(((Math.sign(v)*Math.log1p(Math.abs(v)))-S.log_mean[i])/S.log_scale[i])});
+ ['age','day'].forEach((c,i)=>x.push((r[c]-S.num_mean[i])/S.num_scale[i]));
+ x.push(r.pernah_dihubungi);
+ Object.keys(S.cats).forEach(c=>S.cats[c].forEach(k=>x.push(r[c]===k?1:0)));return x}
+function predict(S,x){let z=S.rbf_b;
+ for(let j=0;j<S.centers.length;j++){const c=S.centers[j];let d=0;for(let i=0;i<x.length;i++){const t=x[i]-c[i];d+=t*t}z+=S.rbf_w[j]*Math.exp(-S.gamma*d)}
+ let l=S.lr_b;for(let i=0;i<x.length;i++)l+=S.lr_w[i]*x[i];return[sig(z),sig(l)]}
+const pc=v=>(v*100).toFixed(1)+'%';
+function run(){const S=D[V],r=read();if([r.age,r.day,r.balance,r.campaign].some(isNaN))return;
+ const[a,b]=predict(S,vec(S,r)),yes=a>=S.thr_rbf;
+ $('#pr').textContent=pc(a);$('#pb').style.width=pc(a);$('#pt').style.left=pc(S.thr_rbf);
+ const d=$('#dec');d.textContent=yes?'Cenderung bersedia berlangganan':'Cenderung tidak berlangganan';d.className='pill '+(yes?'yes':'no');
+ $('#lb').style.width=pc(b);$('#lt').style.left=pc(S.thr_lr);
+ $('#lr').textContent=`Probabilitas ${pc(b)} · threshold ${S.thr_lr} → ${b>=S.thr_lr?'bersedia':'tidak bersedia'}`;}
+function setV(v){V=v;document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
+ document.querySelector('.dur').classList.toggle('hide',v=='tanpa_duration');
+ $('#vnote').textContent=v=='tanpa_duration'?'Hanya memakai informasi yang tersedia sebelum nasabah dihubungi (model utama).':'Duration baru diketahui setelah telepon selesai, jadi varian ini hanya untuk eksperimen kebocoran data.';
+ $('#gm').textContent=D[v].gamma;tabel();run()}
+function tabel(){const rows=D.metrik.filter(m=>m.varian==V);
+ $('#mn').textContent='Varian: '+(V=='tanpa_duration'?'tanpa duration':'dengan duration');
+ $('#mt').innerHTML='<tr><th>Model</th><th>Akurasi</th><th>Presisi</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>PR-AUC</th></tr>'+
+ rows.map(m=>`<tr><td>${m.model=='RBFNetwork'?'RBFNN':'Logistic Reg.'}</td>${['accuracy','precision','recall','f1','roc_auc','pr_auc'].map(k=>`<td>${m[k].toFixed(3)}</td>`).join('')}</tr>`).join('')}
+build();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),v=e.target.closest('[data-v]'),x=e.target.closest('[data-e]');
+ if(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b==t));$('#p').classList.toggle('hide',t.dataset.t!='p');$('#m').classList.toggle('hide',t.dataset.t!='m')}
+ if(v)setV(v.dataset.v);
+ if(x){const o=EX[x.dataset.e];for(const k in o){const el=$('#'+(k=='prev'?'prev':k));if(el)el.value=o[k]}
+  const p=o.poutcome!='unknown';$('#pernah').checked=p;$('#prevbox').classList.toggle('hide',!p);run()}});
+setV('tanpa_duration');
+</script>
+</body>
+</html>
